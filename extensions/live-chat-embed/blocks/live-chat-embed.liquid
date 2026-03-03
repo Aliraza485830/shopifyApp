@@ -1,0 +1,49 @@
+<div id="live_chat_status"></div>
+
+<script>
+  (function() {
+    var shop = window.Shopify && window.Shopify.shop;
+    if (!shop) return;
+
+    var apiUrl = '/apps/livechat?shop=' + encodeURIComponent(shop);
+
+    fetch(apiUrl)
+      .then(function(res) {
+        if (!res.ok) return null;
+        return res.json();
+      })
+      .then(function(data) {
+        if (!data || !data.ok || !data.settings) return;
+
+        var company = data.settings.company;
+        var domain  = data.settings.domain || shop;
+
+        if (!company || !domain) return;
+
+        var s = document.createElement('script');
+        s.src = 'https://cdn1.thelivechatsoftware.com/assets/'
+              + company
+              + '/'
+              + domain
+              + '/chatloader.min.js';
+        s.defer = true;
+        s.onload = function() {
+    document.getElementById('live_chat_status').style.display = 'block';
+  };
+        document.body.appendChild(s);
+
+        console.log("Script loading", s.src)
+      })
+      .catch(function(err) {
+        console.error('[LiveChat Embed] Error:', err);
+      });
+  })();
+</script>
+
+{% schema %}
+{
+  "name": "Live Chat Embed",
+  "target": "body",
+  "settings": []
+}
+{% endschema %}
